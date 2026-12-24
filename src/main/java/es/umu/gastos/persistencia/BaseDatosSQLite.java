@@ -15,6 +15,16 @@ public class BaseDatosSQLite {
                 nombre TEXT NOT NULL
             )
             """;
+    
+    private static final String CREAR_TABLA_GASTO = """
+            CREATE TABLE IF NOT EXISTS gasto (
+                id INTEGER PRIMARY KEY,
+                importe_centimos INTEGER NOT NULL CHECK (importe_centimos > 0),
+                fecha TEXT NOT NULL,
+                categoria_id INTEGER NOT NULL,
+                FOREIGN KEY (categoria_id) REFERENCES categoria(id)
+            )
+            """;
 
     private final String url;
 
@@ -28,6 +38,7 @@ public class BaseDatosSQLite {
              Statement sentencia = conexion.createStatement()) {
 
             sentencia.execute(CREAR_TABLA_CATEGORIA);
+            sentencia.execute(CREAR_TABLA_GASTO);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);

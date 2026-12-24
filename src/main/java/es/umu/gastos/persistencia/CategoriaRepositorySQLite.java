@@ -38,7 +38,7 @@ public class CategoriaRepositorySQLite implements CategoriaRepository {
     @Override
     public List<Categoria> buscarTodas() {
 
-        String sql = "SELECT nombre FROM categoria ORDER BY clave";
+    	String sql = "SELECT id, nombre FROM categoria ORDER BY clave";
 
         List<Categoria> categorias = new ArrayList<>();
 
@@ -47,7 +47,8 @@ public class CategoriaRepositorySQLite implements CategoriaRepository {
              ResultSet rs = sentencia.executeQuery()) {
 
             while (rs.next()) {
-                Categoria categoria = new Categoria(rs.getString("nombre"));
+            	Categoria categoria = new Categoria(rs.getInt("id"), rs.getString("nombre"));
+            	
                 categorias.add(categoria);
             }
 
