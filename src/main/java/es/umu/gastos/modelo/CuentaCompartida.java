@@ -1,6 +1,10 @@
 package es.umu.gastos.modelo;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -11,12 +15,14 @@ public class CuentaCompartida {
     private final int id;
     private final String nombre;
     private final List<Participante> participantes;
+    private final Reparto reparto;
+    private final List<GastoCompartido> gastos;
 
     public CuentaCompartida(String nombre, List<String> nombresParticipantes) {
-        this(0, nombre, crearParticipantes(nombresParticipantes));
+        this(0, nombre, crearParticipantes(nombresParticipantes), new RepartoEquitativo());
     }
 
-    public CuentaCompartida(int id, String nombre, List<Participante> participantes) {
+    public CuentaCompartida(int id, String nombre, List<Participante> participantes, Reparto reparto) {
 
         if (nombre == null || nombre.isBlank()) {
             throw new IllegalArgumentException("El nombre de la cuenta es obligatorio");
@@ -30,9 +36,15 @@ public class CuentaCompartida {
             throw new IllegalArgumentException("No puede haber dos participantes con el mismo nombre");
         }
 
+        if (reparto == null) {
+            throw new IllegalArgumentException("El reparto es obligatorio");
+        }
+
         this.id = id;
         this.nombre = nombre;
         this.participantes = List.copyOf(participantes);
+        this.reparto = reparto;
+        this.gastos = new ArrayList<>();
     }
 
     public int getId() {
@@ -45,6 +57,34 @@ public class CuentaCompartida {
 
     public List<Participante> getParticipantes() {
         return participantes;
+    }
+
+    public List<GastoCompartido> getGastos() {
+        return List.copyOf(gastos);
+    }
+
+    public GastoCompartido registrarGasto(long importeCentimos, LocalDateTime fecha, Categoria categoria, Participante pagador) {
+
+        GastoCompartido gasto = new GastoCompartido(importeCentimos, fecha, categoria, pagador);
+
+        if (!participantes.contains(pagador)) {
+            throw new IllegalArgumentException("El pagador no pertenece a la cuenta");
+        }
+
+        gastos.add(gasto);
+        return gasto;
+    }
+
+    public Map<Participante, Long> calcularPartes(GastoCompartido gasto) {
+        return reparto.repartir(gasto.getImporteCentimos(), participantes);
+    }
+
+    public Map<Participante, Long> calcularSaldos() {
+
+        Map<Participante, Long> saldos = new HashMap<>();
+        participantes.forEach(participante -> saldos.put(participante, 0L));
+
+        return saldos;
     }
 
     private static List<Participante> crearParticipantes(List<String> nombres) {
