@@ -10,6 +10,11 @@ import java.util.Map;
 public class RepartoEquitativo implements Reparto {
 
     @Override
+    public boolean esValidoPara(List<Participante> participantes) {
+        return true;
+    }
+
+    @Override
     public Map<Participante, Long> repartir(long importeCentimos, List<Participante> participantes) {
 
         long parte = importeCentimos / participantes.size();

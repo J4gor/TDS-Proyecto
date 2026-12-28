@@ -8,5 +8,7 @@ import java.util.Map;
  */
 public interface Reparto {
 
+    boolean esValidoPara(List<Participante> participantes);
+
     Map<Participante, Long> repartir(long importeCentimos, List<Participante> participantes);
 }

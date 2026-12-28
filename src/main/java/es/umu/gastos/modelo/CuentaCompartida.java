@@ -22,6 +22,10 @@ public class CuentaCompartida {
         this(0, nombre, crearParticipantes(nombresParticipantes), new RepartoEquitativo());
     }
 
+    public CuentaCompartida(String nombre, List<String> nombresParticipantes, List<Integer> porcentajes) {
+        this(0, nombre, crearParticipantes(nombresParticipantes), new RepartoPorcentajes(porcentajes));
+    }
+
     public CuentaCompartida(int id, String nombre, List<Participante> participantes, Reparto reparto) {
 
         if (nombre == null || nombre.isBlank()) {
@@ -38,6 +42,10 @@ public class CuentaCompartida {
 
         if (reparto == null) {
             throw new IllegalArgumentException("El reparto es obligatorio");
+        }
+
+        if (!reparto.esValidoPara(participantes)) {
+            throw new IllegalArgumentException("Cada participante debe tener su porcentaje");
         }
 
         this.id = id;
@@ -82,9 +90,23 @@ public class CuentaCompartida {
     public Map<Participante, Long> calcularSaldos() {
 
         Map<Participante, Long> saldos = new HashMap<>();
-        participantes.forEach(participante -> saldos.put(participante, 0L));
+        participantes.forEach(participante -> saldos.put(participante, calcularSaldo(participante)));
 
         return saldos;
+    }
+
+    private long calcularSaldo(Participante participante) {
+
+        long pagado = gastos.stream()
+                .filter(gasto -> gasto.getPagador().equals(participante))
+                .mapToLong(gasto -> gasto.getImporteCentimos())
+                .sum();
+
+        long asumido = gastos.stream()
+                .mapToLong(gasto -> calcularPartes(gasto).get(participante))
+                .sum();
+
+        return pagado - asumido;
     }
 
     private static List<Participante> crearParticipantes(List<String> nombres) {
