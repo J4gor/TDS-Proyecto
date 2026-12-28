@@ -1,26 +1,46 @@
 package es.umu.gastos;
 
 import es.umu.gastos.controlador.ControladorGastos;
+import es.umu.gastos.controlador.ServicioAlertas;
+import es.umu.gastos.persistencia.AlertaRepository;
+import es.umu.gastos.persistencia.AlertaRepositorySQLite;
 import es.umu.gastos.persistencia.BaseDatosSQLite;
 import es.umu.gastos.persistencia.CategoriaRepository;
 import es.umu.gastos.persistencia.CategoriaRepositorySQLite;
 import es.umu.gastos.persistencia.GastoRepository;
 import es.umu.gastos.persistencia.GastoRepositorySQLite;
+import es.umu.gastos.persistencia.NotificacionRepository;
+import es.umu.gastos.persistencia.NotificacionRepositorySQLite;
+import es.umu.gastos.persistencia.TablasAlertasSQLite;
 
 public class Configuracion {
 
     private static Configuracion instancia;
 
     private final ControladorGastos controladorGastos;
+    private final AlertaRepository repositorioAlertas;
+    private final NotificacionRepository repositorioNotificaciones;
+    private final ServicioAlertas servicioAlertas;
 
     private Configuracion() {
 
         BaseDatosSQLite baseDatos = new BaseDatosSQLite("gastos.db");
 
-        CategoriaRepository repositorioCategorias = new CategoriaRepositorySQLite(baseDatos);
-        GastoRepository repositorioGastos = new GastoRepositorySQLite(baseDatos);
+        // Las tablas específicas de alertas se crean sobre la misma base de datos.
+        new TablasAlertasSQLite(baseDatos);
 
-        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos);
+        CategoriaRepository repositorioCategorias =
+                new CategoriaRepositorySQLite(baseDatos);
+        GastoRepository repositorioGastos =
+                new GastoRepositorySQLite(baseDatos);
+
+        repositorioAlertas = new AlertaRepositorySQLite(baseDatos);
+        repositorioNotificaciones = new NotificacionRepositorySQLite(baseDatos);
+        servicioAlertas = new ServicioAlertas(
+                repositorioAlertas, repositorioNotificaciones);
+
+        controladorGastos = new ControladorGastos(
+                repositorioCategorias, repositorioGastos);
 
         inicializarCategorias();
     }
@@ -34,6 +54,18 @@ public class Configuracion {
 
     public ControladorGastos getControladorGastos() {
         return controladorGastos;
+    }
+
+    public AlertaRepository getRepositorioAlertas() {
+        return repositorioAlertas;
+    }
+
+    public NotificacionRepository getRepositorioNotificaciones() {
+        return repositorioNotificaciones;
+    }
+
+    public ServicioAlertas getServicioAlertas() {
+        return servicioAlertas;
     }
 
     private void inicializarCategorias() {
