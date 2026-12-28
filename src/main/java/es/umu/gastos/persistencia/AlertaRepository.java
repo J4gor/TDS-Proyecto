@@ -6,7 +6,7 @@ import es.umu.gastos.modelo.Alerta;
 
 public interface AlertaRepository {
 
-    boolean guardar(Alerta alerta);
+    Alerta guardar(Alerta alerta);
 
     boolean eliminar(int id);
 
