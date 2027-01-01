@@ -59,4 +59,9 @@ public class RepartoPorcentajes implements Reparto {
 
         return partes;
     }
+    
+    public List<Integer> getCentesimas() {
+        return centesimas;
+    }
+    
 }

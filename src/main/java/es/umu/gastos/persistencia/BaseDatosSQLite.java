@@ -15,7 +15,7 @@ public class BaseDatosSQLite {
                 nombre TEXT NOT NULL
             )
             """;
-    
+
     private static final String CREAR_TABLA_GASTO = """
             CREATE TABLE IF NOT EXISTS gasto (
                 id INTEGER PRIMARY KEY,
@@ -23,6 +23,24 @@ public class BaseDatosSQLite {
                 fecha TEXT NOT NULL,
                 categoria_id INTEGER NOT NULL,
                 FOREIGN KEY (categoria_id) REFERENCES categoria(id)
+            )
+            """;
+
+    private static final String CREAR_TABLA_CUENTA = """
+            CREATE TABLE IF NOT EXISTS cuenta (
+                id INTEGER PRIMARY KEY,
+                nombre TEXT NOT NULL UNIQUE
+            )
+            """;
+
+    private static final String CREAR_TABLA_PARTICIPANTE = """
+            CREATE TABLE IF NOT EXISTS participante (
+                id INTEGER PRIMARY KEY,
+                cuenta_id INTEGER NOT NULL,
+                nombre TEXT NOT NULL,
+                porcentaje INTEGER,
+                FOREIGN KEY (cuenta_id) REFERENCES cuenta(id),
+                UNIQUE(cuenta_id, nombre)
             )
             """;
 
@@ -34,11 +52,14 @@ public class BaseDatosSQLite {
     }
 
     private void crearTablas() {
+
         try (Connection conexion = conectar();
              Statement sentencia = conexion.createStatement()) {
 
             sentencia.execute(CREAR_TABLA_CATEGORIA);
             sentencia.execute(CREAR_TABLA_GASTO);
+            sentencia.execute(CREAR_TABLA_CUENTA);
+            sentencia.execute(CREAR_TABLA_PARTICIPANTE);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -46,6 +67,7 @@ public class BaseDatosSQLite {
     }
 
     public Connection conectar() throws SQLException {
+
         Properties propiedades = new Properties();
         propiedades.setProperty("foreign_keys", "true");
 

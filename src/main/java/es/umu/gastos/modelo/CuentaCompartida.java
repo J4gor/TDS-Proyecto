@@ -119,6 +119,16 @@ public class CuentaCompartida {
                 .map(nombre -> new Participante(nombre))
                 .collect(Collectors.toList());
     }
+    
+    public List<Integer> porcentajes() {
+
+        if (reparto instanceof RepartoPorcentajes p) {
+            return p.getCentesimas();
+        }
+
+        return List.of();
+    }
+    
 
     @Override
     public String toString() {
