@@ -17,11 +17,13 @@ public class ControladorGastos {
     private final CategoriaRepository repositorioCategorias;
     private final GastoRepository repositorioGastos;
     private final CuentaRepository repositorioCuentas;
+    private final ServicioAlertas servicioAlertas;
 
-    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos, CuentaRepository repositorioCuentas) {
+    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos, CuentaRepository repositorioCuentas, ServicioAlertas servicioAlertas) {
         this.repositorioCategorias = repositorioCategorias;
         this.repositorioGastos = repositorioGastos;
         this.repositorioCuentas = repositorioCuentas;
+        this.servicioAlertas = servicioAlertas;
     }
 
     public void crearCategoria(String nombre) {
@@ -51,6 +53,8 @@ public class ControladorGastos {
 
         Gasto gasto = new Gasto(importeCentimos, fecha, categoria);
         repositorioGastos.guardar(gasto);
+        
+        servicioAlertas.comprobarAlertas(listarGastos(), fecha);
     }
 
     public void modificarGasto(int id, long importeCentimos, LocalDateTime fecha, Categoria categoria) {
@@ -60,6 +64,9 @@ public class ControladorGastos {
         if (!repositorioGastos.actualizar(gasto)) {
             throw new IllegalArgumentException("El gasto no existe");
         }
+        
+        servicioAlertas.comprobarAlertas(listarGastos(), fecha);
+        
     }
 
     public void eliminarGasto(int id) {
@@ -137,6 +144,8 @@ public class ControladorGastos {
         GastoCompartido gasto = new GastoCompartido(importe, fecha, categoria, pagador);
 
         repositorioGastos.guardar(gasto);
+        
+        servicioAlertas.comprobarAlertas(listarGastos(), fecha);
     }
     
     

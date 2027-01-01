@@ -60,12 +60,7 @@ public class ServicioAlertas {
 
                 String mensaje = crearMensaje(alerta, gastoAcumulado);
 
-                Notificacion notificacion = new Notificacion(
-                        alerta.getId(),
-                        inicioPeriodo,
-                        gastoAcumulado,
-                        fechaReferencia,
-                        mensaje);
+                Notificacion notificacion = new Notificacion(alerta.getId(), inicioPeriodo, gastoAcumulado, LocalDateTime.now(), mensaje);
 
                 if (repositorioNotificaciones.guardar(notificacion)) {
                     generadas.add(notificacion);

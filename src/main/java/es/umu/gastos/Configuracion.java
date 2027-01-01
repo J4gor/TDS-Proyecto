@@ -41,7 +41,7 @@ public class Configuracion {
 
         servicioAlertas = new ServicioAlertas(repositorioAlertas, repositorioNotificaciones);
 
-        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos, repositorioCuentas);
+        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos, repositorioCuentas, servicioAlertas);
 
         inicializarCategorias();
     }
