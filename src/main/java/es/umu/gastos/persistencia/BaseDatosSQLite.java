@@ -43,6 +43,15 @@ public class BaseDatosSQLite {
                 UNIQUE(cuenta_id, nombre)
             )
             """;
+    
+    private static final String CREAR_TABLA_PAGO = """
+            CREATE TABLE IF NOT EXISTS pago (
+                gasto_id INTEGER PRIMARY KEY,
+                participante_id INTEGER NOT NULL,
+                FOREIGN KEY (gasto_id) REFERENCES gasto(id) ON DELETE CASCADE,
+                FOREIGN KEY (participante_id) REFERENCES participante(id)
+            )
+            """;
 
     private final String url;
 
@@ -60,6 +69,7 @@ public class BaseDatosSQLite {
             sentencia.execute(CREAR_TABLA_GASTO);
             sentencia.execute(CREAR_TABLA_CUENTA);
             sentencia.execute(CREAR_TABLA_PARTICIPANTE);
+            sentencia.execute(CREAR_TABLA_PAGO);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);

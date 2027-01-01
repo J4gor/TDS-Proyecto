@@ -8,6 +8,7 @@ import java.time.LocalDateTime;
 public class GastoCompartido extends Gasto {
 
     private final Participante pagador;
+    private String cuenta;
 
     public GastoCompartido(long importeCentimos, LocalDateTime fecha, Categoria categoria, Participante pagador) {
         this(0, importeCentimos, fecha, categoria, pagador);
@@ -23,13 +24,22 @@ public class GastoCompartido extends Gasto {
 
         this.pagador = pagador;
     }
+    
+    public GastoCompartido(int id, long importe, LocalDateTime fecha, Categoria categoria, Participante pagador, String cuenta) {
+        this(id, importe, fecha, categoria, pagador);
+        this.cuenta = cuenta;
+    }
 
     public Participante getPagador() {
         return pagador;
     }
+    
+    public String getCuenta() {
+        return cuenta;
+    }
 
     @Override
     public String toString() {
-        return super.toString() + " - pagado por " + pagador.getNombre();
+        return super.toString() + (cuenta == null ? "" : " - " + cuenta) + " - pagado por " + pagador.getNombre();
     }
 }
