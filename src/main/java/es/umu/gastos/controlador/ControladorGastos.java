@@ -4,18 +4,24 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import es.umu.gastos.modelo.Categoria;
+import es.umu.gastos.modelo.CuentaCompartida;
 import es.umu.gastos.modelo.Gasto;
+import es.umu.gastos.modelo.GastoCompartido;
+import es.umu.gastos.modelo.Participante;
 import es.umu.gastos.persistencia.CategoriaRepository;
+import es.umu.gastos.persistencia.CuentaRepository;
 import es.umu.gastos.persistencia.GastoRepository;
 
 public class ControladorGastos {
 
     private final CategoriaRepository repositorioCategorias;
     private final GastoRepository repositorioGastos;
+    private final CuentaRepository repositorioCuentas;
 
-    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos) {
+    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos, CuentaRepository repositorioCuentas) {
         this.repositorioCategorias = repositorioCategorias;
         this.repositorioGastos = repositorioGastos;
+        this.repositorioCuentas = repositorioCuentas;
     }
 
     public void crearCategoria(String nombre) {
@@ -66,4 +72,72 @@ public class ControladorGastos {
     public List<Gasto> listarGastos() {
         return repositorioGastos.buscarTodos();
     }
+
+    public void crearCuenta(String nombre, List<String> nombres, List<Integer> porcentajes) {
+
+        String clave = nombre.strip();
+
+        if (clave.equalsIgnoreCase("Personal") || repositorioCuentas.buscarTodas().stream()
+                .anyMatch(c -> c.getNombre().equalsIgnoreCase(clave))) {
+
+            throw new IllegalArgumentException("Ese nombre de cuenta ya está en uso");
+        }
+
+        List<String> miembros = nombres.stream()
+                .map(String::strip)
+                .toList();
+
+        CuentaCompartida cuenta;
+
+        if (porcentajes.isEmpty()) {
+            cuenta = new CuentaCompartida(clave, miembros);
+        } else {
+            cuenta = new CuentaCompartida(clave, miembros, porcentajes);
+        }
+
+        repositorioCuentas.guardar(cuenta);
+    }
+
+    public List<CuentaCompartida> listarCuentas() {
+
+        List<CuentaCompartida> cuentas = repositorioCuentas.buscarTodas();
+
+        for (Gasto gasto : listarGastos()) {
+
+            if (gasto instanceof GastoCompartido) {
+
+                GastoCompartido compartido = (GastoCompartido) gasto;
+
+                for (CuentaCompartida cuenta : cuentas) {
+
+                    if (cuenta.getNombre().equals(compartido.getCuenta())) {
+                        cuenta.recuperarGasto(compartido);
+                        break;
+                    }
+                }
+            }
+        }
+
+        return cuentas;
+    }
+
+    public void registrarCompartido(long importe, LocalDateTime fecha, Categoria categoria, CuentaCompartida cuenta, Participante pagador) {
+
+        if (cuenta == null || pagador == null) {
+            throw new IllegalArgumentException("Seleccione una cuenta y un pagador");
+        }
+
+        boolean pertenece = cuenta.getParticipantes().stream()
+                .anyMatch(p -> p.getId() == pagador.getId());
+
+        if (!pertenece) {
+            throw new IllegalArgumentException("El pagador no pertenece a la cuenta");
+        }
+
+        GastoCompartido gasto = new GastoCompartido(importe, fecha, categoria, pagador);
+
+        repositorioGastos.guardar(gasto);
+    }
+    
+    
 }

@@ -1,6 +1,9 @@
 package es.umu.gastos;
 
 import es.umu.gastos.controlador.ControladorGastos;
+
+import es.umu.gastos.persistencia.CuentaRepository;
+import es.umu.gastos.persistencia.CuentaRepositorySQLite;
 import es.umu.gastos.controlador.ServicioAlertas;
 import es.umu.gastos.persistencia.AlertaRepository;
 import es.umu.gastos.persistencia.AlertaRepositorySQLite;
@@ -12,6 +15,7 @@ import es.umu.gastos.persistencia.GastoRepositorySQLite;
 import es.umu.gastos.persistencia.NotificacionRepository;
 import es.umu.gastos.persistencia.NotificacionRepositorySQLite;
 import es.umu.gastos.persistencia.TablasAlertasSQLite;
+
 
 public class Configuracion {
 
@@ -26,21 +30,18 @@ public class Configuracion {
 
         BaseDatosSQLite baseDatos = new BaseDatosSQLite("gastos.db");
 
-        // Las tablas específicas de alertas se crean sobre la misma base de datos.
         new TablasAlertasSQLite(baseDatos);
 
-        CategoriaRepository repositorioCategorias =
-                new CategoriaRepositorySQLite(baseDatos);
-        GastoRepository repositorioGastos =
-                new GastoRepositorySQLite(baseDatos);
+        CategoriaRepository repositorioCategorias = new CategoriaRepositorySQLite(baseDatos);
+        GastoRepository repositorioGastos = new GastoRepositorySQLite(baseDatos);
+        CuentaRepository repositorioCuentas = new CuentaRepositorySQLite(baseDatos);
 
         repositorioAlertas = new AlertaRepositorySQLite(baseDatos);
         repositorioNotificaciones = new NotificacionRepositorySQLite(baseDatos);
-        servicioAlertas = new ServicioAlertas(
-                repositorioAlertas, repositorioNotificaciones);
 
-        controladorGastos = new ControladorGastos(
-                repositorioCategorias, repositorioGastos);
+        servicioAlertas = new ServicioAlertas(repositorioAlertas, repositorioNotificaciones);
+
+        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos, repositorioCuentas);
 
         inicializarCategorias();
     }

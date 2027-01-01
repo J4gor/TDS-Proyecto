@@ -129,6 +129,14 @@ public class CuentaCompartida {
         return List.of();
     }
     
+    public void recuperarGasto(GastoCompartido gasto) {
+
+        if (!nombre.equals(gasto.getCuenta()) || !participantes.contains(gasto.getPagador())) {
+            throw new IllegalArgumentException("El gasto no pertenece a esta cuenta");
+        }
+
+        gastos.add(gasto);
+    }
 
     @Override
     public String toString() {
