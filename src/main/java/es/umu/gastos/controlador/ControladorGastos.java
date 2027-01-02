@@ -13,6 +13,8 @@ import es.umu.gastos.persistencia.CuentaRepository;
 import es.umu.gastos.persistencia.GastoRepository;
 import es.umu.gastos.importacion.Movimiento;
 import es.umu.gastos.persistencia.ImportacionRepository;
+import java.time.LocalDate;
+import java.time.Month;
 
 public class ControladorGastos {
 
@@ -163,6 +165,24 @@ public class ControladorGastos {
                 .distinct()
                 .sorted()
                 .forEach(d -> servicioAlertas.comprobarAlertas(gastos, d.atStartOfDay()));
+    }
+    
+    public List<Gasto> filtrarGastos(List<Month> meses, LocalDate inicio, LocalDate fin, List<Categoria> categorias) {
+
+        if (inicio != null && fin != null && inicio.isAfter(fin)) {
+            throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la final");
+        }
+
+        List<Integer> ids = categorias.stream()
+                .map(Categoria::getId)
+                .toList();
+
+        return listarGastos().stream()
+                .filter(g -> meses.isEmpty() || meses.contains(g.getFechaGasto().getMonth()))
+                .filter(g -> inicio == null || !g.getFechaGasto().isBefore(inicio))
+                .filter(g -> fin == null || !g.getFechaGasto().isAfter(fin))
+                .filter(g -> ids.isEmpty() || ids.contains(g.getCategoria().getId()))
+                .toList();
     }
     
     
