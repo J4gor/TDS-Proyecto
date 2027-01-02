@@ -15,6 +15,8 @@ import es.umu.gastos.persistencia.GastoRepositorySQLite;
 import es.umu.gastos.persistencia.NotificacionRepository;
 import es.umu.gastos.persistencia.NotificacionRepositorySQLite;
 import es.umu.gastos.persistencia.TablasAlertasSQLite;
+import es.umu.gastos.persistencia.ImportacionRepository;
+import es.umu.gastos.persistencia.ImportacionSQLite;
 
 
 public class Configuracion {
@@ -35,16 +37,18 @@ public class Configuracion {
         CategoriaRepository repositorioCategorias = new CategoriaRepositorySQLite(baseDatos);
         GastoRepository repositorioGastos = new GastoRepositorySQLite(baseDatos);
         CuentaRepository repositorioCuentas = new CuentaRepositorySQLite(baseDatos);
+        ImportacionRepository importaciones = new ImportacionSQLite(baseDatos);
 
         repositorioAlertas = new AlertaRepositorySQLite(baseDatos);
         repositorioNotificaciones = new NotificacionRepositorySQLite(baseDatos);
 
         servicioAlertas = new ServicioAlertas(repositorioAlertas, repositorioNotificaciones);
 
-        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos, repositorioCuentas, servicioAlertas);
+        controladorGastos = new ControladorGastos(repositorioCategorias, repositorioGastos, repositorioCuentas, servicioAlertas, importaciones);
 
         inicializarCategorias();
     }
+    
 
     public static Configuracion getInstancia() {
         if (instancia == null) {

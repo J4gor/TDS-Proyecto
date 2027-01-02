@@ -11,6 +11,8 @@ import es.umu.gastos.modelo.Participante;
 import es.umu.gastos.persistencia.CategoriaRepository;
 import es.umu.gastos.persistencia.CuentaRepository;
 import es.umu.gastos.persistencia.GastoRepository;
+import es.umu.gastos.importacion.Movimiento;
+import es.umu.gastos.persistencia.ImportacionRepository;
 
 public class ControladorGastos {
 
@@ -18,12 +20,14 @@ public class ControladorGastos {
     private final GastoRepository repositorioGastos;
     private final CuentaRepository repositorioCuentas;
     private final ServicioAlertas servicioAlertas;
+    private final ImportacionRepository importaciones;
 
-    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos, CuentaRepository repositorioCuentas, ServicioAlertas servicioAlertas) {
+    public ControladorGastos(CategoriaRepository repositorioCategorias, GastoRepository repositorioGastos, CuentaRepository repositorioCuentas, ServicioAlertas servicioAlertas, ImportacionRepository importaciones) {
         this.repositorioCategorias = repositorioCategorias;
         this.repositorioGastos = repositorioGastos;
         this.repositorioCuentas = repositorioCuentas;
         this.servicioAlertas = servicioAlertas;
+        this.importaciones = importaciones;
     }
 
     public void crearCategoria(String nombre) {
@@ -146,6 +150,19 @@ public class ControladorGastos {
         repositorioGastos.guardar(gasto);
         
         servicioAlertas.comprobarAlertas(listarGastos(), fecha);
+    }
+    
+    public void importar(List<Movimiento> movimientos) {
+
+        importaciones.guardar(movimientos);
+
+        List<Gasto> gastos = listarGastos();
+
+        movimientos.stream()
+                .map(m -> m.fecha().toLocalDate())
+                .distinct()
+                .sorted()
+                .forEach(d -> servicioAlertas.comprobarAlertas(gastos, d.atStartOfDay()));
     }
     
     

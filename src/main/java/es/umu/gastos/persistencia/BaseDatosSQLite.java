@@ -52,6 +52,16 @@ public class BaseDatosSQLite {
                 FOREIGN KEY (participante_id) REFERENCES participante(id)
             )
             """;
+    
+    private static final String CREAR_TABLA_DETALLE_IMPORTADO = """
+            CREATE TABLE IF NOT EXISTS detalle_importado (
+                gasto_id INTEGER PRIMARY KEY,
+                nota TEXT,
+                medio TEXT,
+                pagador_original TEXT,
+                FOREIGN KEY (gasto_id) REFERENCES gasto(id) ON DELETE CASCADE
+            )
+            """;
 
     private final String url;
 
@@ -70,6 +80,7 @@ public class BaseDatosSQLite {
             sentencia.execute(CREAR_TABLA_CUENTA);
             sentencia.execute(CREAR_TABLA_PARTICIPANTE);
             sentencia.execute(CREAR_TABLA_PAGO);
+            sentencia.execute(CREAR_TABLA_DETALLE_IMPORTADO);
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
